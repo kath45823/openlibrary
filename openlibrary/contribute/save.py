@@ -10,10 +10,12 @@ so history shows the image.
 import re
 from datetime import UTC, datetime
 
+
 import web
 from isbnlib import canonical
 
 from openlibrary.contribute.field_guides import AMAZON_COVER
+from openlibrary.contribute.tasks import IDENTIFIER_FIELDS
 from openlibrary.core.tags import MANY, find_tag
 from openlibrary.i18n import gettext as _
 from openlibrary.plugins.upstream.covers import add_cover
@@ -50,9 +52,36 @@ def normalize_goodreads_value(raw: str) -> str | None:
     s = (raw or "").strip()
     return s if re.fullmatch(r"[1-9]\d*", s) else None
 
+def normalize_librarything_value(raw: str) -> str | None:
+    s = (raw or "").strip()
+    return s if re.fullmatch(r"[1-9][0-9]*", s) else None
+
+
+def normalize_wikidata_value(raw: str) -> str | None:
+    s = (raw or "").strip().upper()
+    return s if re.fullmatch(r"Q[1-9][0-9]*", s) else None
+
+
+def normalize_wikisource_value(raw: str) -> str | None:
+    s = (raw or "").strip()
+    language, separator, title = s.partition(":")
+    if not separator or not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", language):
+        return None
+    title = title.strip().replace(" ", "_")
+    if not title or any(c.isspace() or ord(c) < 32 for c in title):
+        return None
+    return f"{language}:{title}"
+
 
 # Identifier fields, and how to tidy a pasted value into the stored form.
-NORMALIZERS = {"lccn": normalize_lccn_value, "oclc_numbers": normalize_oclc, "isbn": normalize_isbn_value, "goodreads": normalize_goodreads_value}
+NORMALIZERS = {"lccn": normalize_lccn_value, 
+               "oclc_numbers": normalize_oclc, 
+               "isbn": normalize_isbn_value, 
+               "goodreads": normalize_goodreads_value,
+               "librarything": normalize_librarything_value,
+               "wikidata": normalize_wikidata_value,
+               "wikisource": normalize_wikisource_value,
+               }
 
 
 def normalized(fld: str, raw) -> list[str]:
@@ -92,7 +121,7 @@ def _pages(raw: str) -> int:
 def _identifier(fld: str, raw: str, current: list) -> list[str]:
     """Add to the identifiers already on the record; never replace them."""
     if not (values := normalized(fld, raw)):
-        raise InvalidAnswer(_("That is not a valid number for this catalog."))
+        raise InvalidAnswer(_("That is not a valid identifier for this catalog."))
     existing = [str(v) for v in current or []]
     return existing + [v for v in values if v not in existing]
 
@@ -163,7 +192,7 @@ def answer_changes(edition, fld: str, raw: str, shared_ok: str = "") -> dict:
     """The keys ``raw`` sets on ``edition`` for ``fld``, or InvalidAnswer. Only an ISBN's key differs from its field's."""
     if not raw.strip():
         raise InvalidAnswer(_("Fill in an answer, or choose “I couldn't find it”."))
-    if fld == "goodreads":
+    if fld in IDENTIFIER_FIELDS:
         # The whole dict, since the save replaces the edition's top-level keys: its other identifiers must stay.
         identifiers = dict(edition.get("identifiers") or {})
         return {"identifiers": identifiers | {fld: _identifier(fld, raw, identifiers.get(fld) or [])}}

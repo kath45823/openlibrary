@@ -341,6 +341,64 @@ def get_field_guides() -> dict[str, FieldGuide]:
             placeholder=_("Digits only, for example 2767052"),
             confirm=_("I checked that the publisher, year and format match this edition."),
         ),
+        "librarything": FieldGuide(
+            field="librarything",
+            label=_("LibraryThing ID"),
+            action=_("Fill in LibraryThing ID"),
+            question=_("What is this book's LibraryThing ID?"),
+            how=_(
+                "Search LibraryThing using the ISBN or the title and author. "
+                "Open the matching work and copy the number after /work/ in its web address."
+            ),
+            sources=[
+                LookupSource(_("LibraryThing"), "https://www.librarything.com"),
+            ],
+            traps=[
+                _("Copying a member's book ID instead of the LibraryThing work ID."),
+                _("Choosing a different book with the same title."),
+            ],
+            placeholder=_("Digits only, for example 12345"),
+            confirm=_("I checked that the title and author match this book."),
+        ),
+        "wikidata": FieldGuide(
+            field="wikidata",
+            label=_("Wikidata ID"),
+            action=_("Fill in Wikidata ID"),
+            question=_("What is this edition's Wikidata ID?"),
+            how=_(
+                "Search Wikidata for this edition. Check its title, author, publisher, "
+                "publication date and ISBN where available. Copy the item ID beginning with Q."
+            ),
+            sources=[
+                LookupSource(_("Wikidata"), "https://www.wikidata.org"),
+            ],
+            traps=[
+                _("Choosing an item for the overall work rather than this edition."),
+                _("Choosing an item for another edition or translation."),
+            ],
+            placeholder=_("For example Q12345"),
+            confirm=_("I checked that the Wikidata item represents this edition."),
+        ),
+        "wikisource": FieldGuide(
+            field="wikisource",
+            label=_("Wikisource ID"),
+            action=_("Fill in Wikisource identifier"),
+            question=_("What is this edition's Wikisource identifier?"),
+            how=_(
+                "Find the matching text on Wikisource and check its language and source edition. "
+                "Enter the language code followed by a colon and the page title, "
+                "for example en:Some_Title."
+            ),
+            sources=[
+                LookupSource(_("Wikisource"), "https://wikisource.org"),
+            ],
+            traps=[
+                _("Choosing an author page instead of the book's text."),
+                _("Choosing a different translation or source edition."),
+            ],
+            placeholder=_("For example en:Some_Title"),
+            confirm=_("I checked that the text and source edition match this edition."),
+        ),
     }
 
 

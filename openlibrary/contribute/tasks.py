@@ -6,6 +6,7 @@ URLs stay one shape; its answer saves to the edition's work.
 
 import re
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from openlibrary.core.tags import GENRES, LITERARY_FORMS, is_nonfiction, work_tag_keys
 
@@ -30,6 +31,9 @@ POINTS = {
     LITERARY_FORMS: 10,
     GENRES: 10,
     "goodreads": 10,
+    "librarything": 10,
+    "wikidata": 10,
+    "wikisource": 10,
     "publishers": 2,
 }
 # Fields that live on the work rather than the edition.
@@ -38,6 +42,13 @@ WORK_FIELDS = frozenset({LITERARY_FORMS, GENRES})
 FIRST_ISBN_YEAR = 1970
 # A field asked on another field's page when both are open: the form is the lead, the genres follow a "fiction".
 COMPANIONS = {LITERARY_FORMS: GENRES}
+# Nested fields that live inside edition.identifiers rather than at the top level.
+IDENTIFIER_FIELDS = frozenset({
+    "goodreads",
+    "librarything",
+    "wikidata",
+    "wikisource",
+})
 
 
 def work_of(edition):
@@ -74,7 +85,11 @@ def is_missing(edition, fld: str, work=None) -> bool:
         # Unlike the other fields, two keys hold it. An edition with no date may be from any year, so it stays a task.
         year = publish_year(edition)
         return not (edition.get("isbn_13") or edition.get("isbn_10")) and not (year and year < FIRST_ISBN_YEAR)
-    if fld == "goodreads":
+    if fld in IDENTIFIER_FIELDS:
+        if fld == "wikisource":
+            year = publish_year(edition)
+            if year is None or year >= datetime.now(UTC).year - 95:
+                return False
         return not field_values(edition, fld)
     return edition.get(fld) in (None, "", [])
 
@@ -113,8 +128,8 @@ def field_values(edition, fld: str) -> list:
     """The edition's values for ``fld`` as a flat list; languages as their codes."""
     if fld == "isbn":
         return [*(edition.get("isbn_13") or []), *(edition.get("isbn_10") or [])]
-    if fld == "goodreads":
-        return list((edition.get("identifiers") or {}).get("goodreads") or [])
+    if fld in IDENTIFIER_FIELDS:
+        return list((edition.get("identifiers") or {}).get(fld) or [])
     raw = edition.get(fld)
     if raw in (None, "", []):
         return []
