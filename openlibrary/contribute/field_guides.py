@@ -32,6 +32,10 @@ BETTER_WORLD_BOOKS = "https://www.betterworldbooks.com/product/detail/{isbn}"
 BETTER_WORLD_BOOKS_BY_TITLE = "https://www.betterworldbooks.com/search/results?q={q}"
 GOODREADS = "https://www.goodreads.com/search?q={isbn}"
 GOODREADS_BY_TITLE = "https://www.goodreads.com/search?q={q}"
+LIBRARYTHING = "https://www.librarything.com/isbn/{isbn}"
+LIBRARYTHING_BY_TITLE = "https://www.librarything.com/search.php?search={q}"
+WIKIDATA_BY_TITLE = "https://www.wikidata.org/w/index.php?title=Special%3ASearch&search={q}"
+WIKISOURCE_BY_TITLE = "https://en.wikisource.org/w/index.php?title=Special%3ASearch&search={q}"
 # The Internet Speculative Fiction Database lists each printing; its title search takes the title alone.
 ISFDB = "https://www.isfdb.org/cgi-bin/se.cgi?arg={isbn}&type=ISBN"
 ISFDB_BY_TITLE = "https://www.isfdb.org/cgi-bin/se.cgi?arg={title}&type=Fiction+Titles"
@@ -350,9 +354,7 @@ def get_field_guides() -> dict[str, FieldGuide]:
                 "Search LibraryThing using the ISBN or the title and author. "
                 "Open the matching work and copy the number after /work/ in its web address."
             ),
-            sources=[
-                LookupSource(_("LibraryThing"), "https://www.librarything.com"),
-            ],
+            sources=[LookupSource(_("LibraryThing"), LIBRARYTHING, LIBRARYTHING_BY_TITLE)],
             traps=[
                 _("Copying a member's book ID instead of the LibraryThing work ID."),
                 _("Choosing a different book with the same title."),
@@ -369,9 +371,7 @@ def get_field_guides() -> dict[str, FieldGuide]:
                 "Search Wikidata for this edition. Check its title, author, publisher, "
                 "publication date and ISBN where available. Copy the item ID beginning with Q."
             ),
-            sources=[
-                LookupSource(_("Wikidata"), "https://www.wikidata.org"),
-            ],
+            sources=[LookupSource(_("Wikidata"), WIKIDATA_BY_TITLE)],
             traps=[
                 _("Choosing an item for the overall work rather than this edition."),
                 _("Choosing an item for another edition or translation."),
@@ -382,15 +382,15 @@ def get_field_guides() -> dict[str, FieldGuide]:
         "wikisource": FieldGuide(
             field="wikisource",
             label=_("Wikisource ID"),
-            action=_("Fill in Wikisource identifier"),
-            question=_("What is this edition's Wikisource identifier?"),
+            action=_("Fill in Wikisource ID"),
+            question=_("What is this edition's Wikisource ID?"),
             how=_(
                 "Find the matching text on Wikisource and check its language and source edition. "
                 "Enter the language code followed by a colon and the page title, "
                 "for example en:Some_Title."
             ),
             sources=[
-                LookupSource(_("Wikisource"), "https://wikisource.org"),
+                LookupSource(_("Wikisource"), WIKISOURCE_BY_TITLE),
             ],
             traps=[
                 _("Choosing an author page instead of the book's text."),
@@ -443,7 +443,11 @@ def build_link_outs(
     standing = [s for s in field_guide.sources if not (s.url == LOC and any(e.url.startswith("https://lccn.loc.gov/") for e in extra))]
     out = []
     for s in [*extra, *standing]:
-        if "{isbn}" not in s.url:
+        if "{q}" in s.url:
+            if not title:
+                continue
+            url = s.url.format(q=quote_plus(f"{title} {authors}".strip()))
+        elif "{isbn}" not in s.url:
             url = s.url
         elif isbn13:
             url = s.url.format(isbn=isbn13)
