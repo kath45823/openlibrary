@@ -80,7 +80,7 @@ def get_filter_headings() -> dict[str, str]:
         "goodreads": _("Books missing a Goodreads ID"),
         "librarything": _("Books missing a LibraryThing ID"),
         "wikidata": _("Books missing a Wikidata ID"),
-        "wikisource": _("Books missing a Wikisource identifier"),
+        "wikisource": _("Books missing a Wikisource ID"),
         LITERARY_FORMS: _("Books not marked fiction or nonfiction"),
         GENRES: _("Books missing a genre"),
     }

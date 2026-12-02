@@ -1207,7 +1207,7 @@ msgstr ""
 msgid "Tell us where your books live now. We count requests when we plan the next importer."
 msgstr ""
 
-#: account/import.html
+#: account/import.html openlibrary/contribute/field_guides.py openlibrary/plugins/openlibrary/contribute.py
 msgid "LibraryThing"
 msgstr ""
 
@@ -4797,7 +4797,7 @@ msgstr ""
 msgid "Uploading..."
 msgstr ""
 
-#: covers/add.html
+#: covers/add.html openlibrary/contribute/field_guides.py openlibrary/plugins/openlibrary/contribute.py
 msgid "Wikidata"
 msgstr ""
 
@@ -9510,7 +9510,7 @@ msgstr ""
 msgid "Paste only the number, not the web address."
 msgstr ""
 
-#: contribute.js openlibrary/contribute/save.py
+#: contribute.js
 msgid "That is not a valid number for this catalog."
 msgstr ""
 
@@ -10667,6 +10667,106 @@ msgstr ""
 msgid "Digits only, for example 2767052"
 msgstr ""
 
+#: openlibrary/contribute/field_guides.py openlibrary/plugins/openlibrary/contribute.py
+msgid "LibraryThing ID"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Fill in LibraryThing ID"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "What is this book's LibraryThing ID?"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Search LibraryThing using the ISBN or the title and author. Open the matching work and copy the number after /work/ in its web address."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Copying a member's book ID instead of the LibraryThing work ID."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Choosing a different book with the same title."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Digits only, for example 12345"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "I checked that the title and author match this book."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py openlibrary/plugins/openlibrary/contribute.py
+msgid "Wikidata ID"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Fill in Wikidata ID"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "What is this edition's Wikidata ID?"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Search Wikidata for this edition. Check its title, author, publisher, publication date and ISBN where available. Copy the item ID beginning with Q."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Choosing an item for the overall work rather than this edition."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Choosing an item for another edition or translation."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "For example Q12345"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "I checked that the Wikidata item represents this edition."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py openlibrary/plugins/openlibrary/contribute.py
+msgid "Wikisource ID"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Fill in Wikisource ID"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "What is this edition's Wikisource ID?"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Find the matching text on Wikisource and check its language and source edition. Enter the language code followed by a colon and the page title, for example en:Some_Title."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py openlibrary/plugins/openlibrary/contribute.py
+msgid "Wikisource"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Choosing an author page instead of the book's text."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "Choosing a different translation or source edition."
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "For example en:Some_Title"
+msgstr ""
+
+#: openlibrary/contribute/field_guides.py
+msgid "I checked that the text and source edition match this edition."
+msgstr ""
+
 #: openlibrary/contribute/field_guides.py
 msgid "This edition has a Library of Congress record, which gives the language and the publisher as printed."
 msgstr ""
@@ -10907,6 +11007,10 @@ msgstr ""
 
 #: openlibrary/contribute/save.py
 msgid "Enter the page count as a whole number."
+msgstr ""
+
+#: openlibrary/contribute/save.py
+msgid "That is not a valid identifier for this catalog."
 msgstr ""
 
 #: openlibrary/contribute/save.py
@@ -11647,6 +11751,18 @@ msgstr ""
 
 #: openlibrary/plugins/openlibrary/contribute.py
 msgid "Books missing a Goodreads ID"
+msgstr ""
+
+#: openlibrary/plugins/openlibrary/contribute.py
+msgid "Books missing a LibraryThing ID"
+msgstr ""
+
+#: openlibrary/plugins/openlibrary/contribute.py
+msgid "Books missing a Wikidata ID"
+msgstr ""
+
+#: openlibrary/plugins/openlibrary/contribute.py
+msgid "Books missing a Wikisource ID"
 msgstr ""
 
 #: openlibrary/plugins/openlibrary/contribute.py

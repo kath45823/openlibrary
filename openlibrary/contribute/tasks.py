@@ -43,12 +43,14 @@ FIRST_ISBN_YEAR = 1970
 # A field asked on another field's page when both are open: the form is the lead, the genres follow a "fiction".
 COMPANIONS = {LITERARY_FORMS: GENRES}
 # Nested fields that live inside edition.identifiers rather than at the top level.
-IDENTIFIER_FIELDS = frozenset({
-    "goodreads",
-    "librarything",
-    "wikidata",
-    "wikisource",
-})
+IDENTIFIER_FIELDS = frozenset(
+    {
+        "goodreads",
+        "librarything",
+        "wikidata",
+        "wikisource",
+    }
+)
 
 
 def work_of(edition):

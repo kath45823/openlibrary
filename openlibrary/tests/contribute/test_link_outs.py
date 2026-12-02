@@ -74,3 +74,10 @@ def test_contributors_show_with_their_roles():
     }
     assert contribute.format_contributors(edition) == "Ken Liu (Translator), Jane Doe, Stephan Martiniere (Cover artist)"
     assert contribute.format_contributors({}) == ""
+
+
+def test_a_title_search_opens_on_the_title_and_author_and_is_dropped_without_a_title():
+    links = build_link_outs(get_field_guides()["wikidata"], ISBN, title="The Dispossessed", authors="Ursula K. Le Guin")
+    assert labels(links) == ["Wikidata"]
+    assert links[0].url.endswith("search=The+Dispossessed+Ursula+K.+Le+Guin")
+    assert build_link_outs(get_field_guides()["wikisource"], ISBN) == []

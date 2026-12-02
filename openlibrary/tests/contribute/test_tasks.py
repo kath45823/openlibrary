@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 
 from openlibrary.contribute import initiatives, supply, tasks
@@ -23,7 +25,7 @@ def nonfiction_by_key(monkeypatch):
 
 def test_tasks_are_the_empty_fields_most_valuable_first():
     ed = FakeEdition(covers=[1], publishers=[], languages=None, lccn=["75425165"], number_of_pages=320, isbn_13=["9780140449266"], publish_date="2003")
-    assert [t.field for t in tasks.tasks_for_edition(ed)] == ["oclc_numbers", "languages", "publishers"]
+    assert [t.field for t in tasks.tasks_for_edition(ed)] == ["oclc_numbers", "languages", "goodreads", "librarything", "wikidata", "publishers"]
     ed["covers"] = []
     assert tasks.tasks_for_edition(ed)[0].field == "covers"
 
@@ -91,6 +93,38 @@ def test_an_isbn_s_values_are_both_forms():
 def test_a_publish_date_is_missing_when_blank():
     assert tasks.is_missing(FakeEdition(publish_date=""), "publish_date")
     assert not tasks.is_missing(FakeEdition(publish_date="2005"), "publish_date")
+
+
+@pytest.mark.parametrize("fld", ["goodreads", "librarything", "wikidata"])
+def test_an_identifier_is_a_task_until_the_edition_has_one(fld):
+    assert tasks.is_missing(FakeEdition(), fld)
+    assert tasks.is_missing(FakeEdition(identifiers={}), fld)
+    assert tasks.is_missing(FakeEdition(identifiers={fld: []}), fld)
+    # Another catalog's identifier doesn't fill this one.
+    assert tasks.is_missing(FakeEdition(identifiers={"other": ["1"]}), fld)
+    assert not tasks.is_missing(FakeEdition(identifiers={fld: ["1"]}), fld)
+
+
+def test_a_wikisource_id_is_a_task_only_for_a_book_old_enough_to_be_in_the_public_domain():
+    last_public_domain_year = datetime.now(UTC).year - 96
+    assert tasks.is_missing(FakeEdition(publish_date=str(last_public_domain_year)), "wikisource")
+    assert tasks.is_missing(FakeEdition(publish_date="1865"), "wikisource")
+    assert not tasks.is_missing(FakeEdition(publish_date=str(last_public_domain_year + 1)), "wikisource")
+    assert not tasks.is_missing(FakeEdition(publish_date="1998"), "wikisource")
+    # A reprint is dated by its latest year, so it isn't old enough.
+    assert not tasks.is_missing(FakeEdition(publish_date="Reprint of 1865 ed., 1998"), "wikisource")
+    # No date: it may still be in copyright, so it isn't a task.
+    assert not tasks.is_missing(FakeEdition(), "wikisource")
+    assert not tasks.is_missing(FakeEdition(publish_date="1865", identifiers={"wikisource": ["en:Alice"]}), "wikisource")
+
+
+def test_an_identifier_s_values_come_from_the_edition_s_identifiers():
+    ed = FakeEdition(identifiers={"goodreads": ["2657", "111"]})
+    assert tasks.field_values(ed, "goodreads") == ["2657", "111"]
+    assert tasks.field_values(ed, "wikidata") == []
+    assert tasks.field_values(FakeEdition(), "goodreads") == []
+    # Other fields are still read from their own key.
+    assert tasks.field_values(ed | {"publishers": ["P"]}, "publishers") == ["P"]
 
 
 def test_impact_is_readers_times_points():

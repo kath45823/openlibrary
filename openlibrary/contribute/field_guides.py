@@ -350,10 +350,7 @@ def get_field_guides() -> dict[str, FieldGuide]:
             label=_("LibraryThing ID"),
             action=_("Fill in LibraryThing ID"),
             question=_("What is this book's LibraryThing ID?"),
-            how=_(
-                "Search LibraryThing using the ISBN or the title and author. "
-                "Open the matching work and copy the number after /work/ in its web address."
-            ),
+            how=_("Search LibraryThing using the ISBN or the title and author. Open the matching work and copy the number after /work/ in its web address."),
             sources=[LookupSource(_("LibraryThing"), LIBRARYTHING, LIBRARYTHING_BY_TITLE)],
             traps=[
                 _("Copying a member's book ID instead of the LibraryThing work ID."),

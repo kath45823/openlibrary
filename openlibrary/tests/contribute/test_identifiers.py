@@ -141,3 +141,112 @@ def test_a_publish_date_is_kept_as_typed(raw, expected):
 def test_a_publish_date_needs_a_plausible_year(raw, match):
     with pytest.raises(save.InvalidAnswer, match=match):
         save.answer_changes(FakeEdition(), "publish_date", raw)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("2657", "2657"),
+        ("  2657 ", "2657"),
+        ("https://www.goodreads.com/book/show/2657.To_Kill_a_Mockingbird", "2657"),
+        ("https://www.goodreads.com/book/show/2657-to-kill-a-mockingbird", "2657"),
+        ("goodreads.com/book/show/2657", "2657"),
+        ("0", None),
+        ("02657", None),
+        ("2657.To_Kill_a_Mockingbird", None),  # the number has to be on its own unless it's in the web address
+        ("https://www.goodreads.com/author/show/1825.Harper_Lee", None),  # an author, not a book
+        ("abc", None),
+        ("", None),
+    ],
+)
+def test_normalize_goodreads_value(raw, expected):
+    assert save.normalize_goodreads_value(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("2734", "2734"),
+        ("  2734 ", "2734"),
+        ("https://www.librarything.com/work/2734", "2734"),
+        ("https://www.librarything.com/work/2734/book/198273645", "2734"),  # a member's copy of the work
+        ("0", None),
+        ("https://www.librarything.com/author/leeharper", None),
+        ("abc", None),
+        ("", None),
+    ],
+)
+def test_normalize_librarything_value(raw, expected):
+    assert save.normalize_librarything_value(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Q42", "Q42"),
+        (" q42 ", "Q42"),
+        ("https://www.wikidata.org/wiki/Q42", "Q42"),
+        ("https://www.wikidata.org/wiki/q42", "Q42"),
+        ("http://www.wikidata.org/entity/Q42", "Q42"),
+        ("https://m.wikidata.org/wiki/Q42#P50", "Q42"),
+        ("Q0", None),
+        ("P50", None),  # a property, not an item
+        ("https://www.wikidata.org/wiki/Property:P50", None),
+        ("42", None),
+        ("", None),
+    ],
+)
+def test_normalize_wikidata_value(raw, expected):
+    assert save.normalize_wikidata_value(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("en:The_Time_Machine", "en:The_Time_Machine"),
+        ("en:The Time Machine", "en:The_Time_Machine"),
+        ("  fr:Les Misérables ", "fr:Les_Misérables"),
+        ("zh-min-nan:Sèng-keng", "zh-min-nan:Sèng-keng"),
+        ("https://en.wikisource.org/wiki/The_Time_Machine", "en:The_Time_Machine"),
+        ("https://en.m.wikisource.org/wiki/The_Time_Machine", "en:The_Time_Machine"),
+        ("https://fr.wikisource.org/wiki/Les_Mis%C3%A9rables", "fr:Les_Misérables"),
+        ("https://en.wikisource.org/wiki/The_Time_Machine#Chapter_1", "en:The_Time_Machine"),
+        ("The_Time_Machine", None),  # no language
+        ("https://wikisource.org/wiki/The_Time_Machine", None),  # the multilingual site doesn't say which language
+        ("https://www.wikisource.org/wiki/The_Time_Machine", None),
+        ("https://www.google.com", None),
+        ("https://www.google.com/search?q=wikisource", None),
+        ("http:The_Time_Machine", None),
+        ("EN:The_Time_Machine", None),
+        ("en:", None),
+        ("en:The\tTime_Machine", None),
+        ("", None),
+    ],
+)
+def test_normalize_wikisource_value(raw, expected):
+    assert save.normalize_wikisource_value(raw) == expected
+
+
+def test_a_new_identifier_is_added_beside_the_edition_s_other_identifiers():
+    ed = FakeEdition(identifiers={"goodreads": ["111"], "librarything": ["2734"]})
+    assert save.answer_changes(ed, "goodreads", "https://www.goodreads.com/book/show/2657") == {
+        "identifiers": {"goodreads": ["111", "2657"], "librarything": ["2734"]},
+    }
+    assert save.answer_changes(FakeEdition(), "wikidata", "q42") == {"identifiers": {"wikidata": ["Q42"]}}
+
+
+def test_an_identifier_the_edition_already_has_is_not_added_twice():
+    ed = FakeEdition(identifiers={"wikidata": ["Q42"]})
+    assert save.answer_changes(ed, "wikidata", "https://www.wikidata.org/wiki/Q42") == {"identifiers": {"wikidata": ["Q42"]}}
+
+
+def test_answering_does_not_change_the_edition_s_own_identifiers():
+    ed = FakeEdition(identifiers={"goodreads": ["111"]})
+    save.answer_changes(ed, "goodreads", "2657")
+    assert ed["identifiers"] == {"goodreads": ["111"]}
+
+
+@pytest.mark.parametrize("fld", ["goodreads", "librarything", "wikidata", "wikisource"])
+def test_an_unusable_identifier_is_refused(fld):
+    with pytest.raises(save.InvalidAnswer):
+        save.answer_changes(FakeEdition(), fld, "not an id")

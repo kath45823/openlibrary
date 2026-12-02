@@ -9,7 +9,7 @@ so history shows the image.
 
 import re
 from datetime import UTC, datetime
-
+from urllib.parse import unquote
 
 import web
 from isbnlib import canonical
@@ -48,36 +48,54 @@ def normalize_isbn_value(raw: str) -> str | None:
 
 
 def normalize_goodreads_value(raw: str) -> str | None:
-    """A Goodreads edition ID: the number alone, without the web address."""
+    """A Goodreads edition ID: the number alone, also when pasted as the book's web address."""
     s = (raw or "").strip()
+    if m := re.search(r"goodreads\.com/book/show/(\d+)", s):
+        s = m.group(1)
     return s if re.fullmatch(r"[1-9]\d*", s) else None
 
+
 def normalize_librarything_value(raw: str) -> str | None:
+    """A LibraryThing work ID, also when pasted as the work's web address."""
     s = (raw or "").strip()
-    return s if re.fullmatch(r"[1-9][0-9]*", s) else None
+    if m := re.search(r"librarything\.com/work/(\d+)", s):
+        s = m.group(1)
+    return s if re.fullmatch(r"[1-9]\d*", s) else None
 
 
 def normalize_wikidata_value(raw: str) -> str | None:
-    s = (raw or "").strip().upper()
-    return s if re.fullmatch(r"Q[1-9][0-9]*", s) else None
+    """A Wikidata item ID such as Q42, also when pasted as the item's web address."""
+    s = (raw or "").strip()
+    if m := re.search(r"wikidata\.org/(?:wiki|entity)/(Q\d+)", s, re.IGNORECASE):
+        s = m.group(1)
+    s = s.upper()
+    return s if re.fullmatch(r"Q[1-9]\d*", s) else None
+
+
+WIKISOURCE_LANGUAGE = r"[a-z]{2,3}(?:-[a-z]+)*"
 
 
 def normalize_wikisource_value(raw: str) -> str | None:
+    """A Wikisource page as language:Title, also when pasted as a page address like en.wikisource.org/wiki/Title."""
     s = (raw or "").strip()
+    if m := re.search(rf"(?<![\w.])({WIKISOURCE_LANGUAGE})\.(?:m\.)?wikisource\.org/wiki/([^?#]+)", s):
+        s = f"{m.group(1)}:{unquote(m.group(2))}"
     language, separator, title = s.partition(":")
-    if not separator or not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", language):
+    # "www" fits the shape of a language code but is the multilingual site, which doesn't say which language the text is in.
+    if not separator or language == "www" or not re.fullmatch(WIKISOURCE_LANGUAGE, language):
         return None
     title = title.strip().replace(" ", "_")
-    if not title or any(c.isspace() or ord(c) < 32 for c in title):
+    # A title starting with "/" is the rest of a web address that wasn't a Wikisource page.
+    if not title or title.startswith("/") or any(c.isspace() or ord(c) < 32 for c in title):
         return None
     return f"{language}:{title}"
 
 
 # Identifier fields, and how to tidy a pasted value into the stored form.
 NORMALIZERS = {
-    "lccn": normalize_lccn_value, 
-    "oclc_numbers": normalize_oclc, 
-    "isbn": normalize_isbn_value, 
+    "lccn": normalize_lccn_value,
+    "oclc_numbers": normalize_oclc,
+    "isbn": normalize_isbn_value,
     "goodreads": normalize_goodreads_value,
     "librarything": normalize_librarything_value,
     "wikidata": normalize_wikidata_value,
