@@ -61,7 +61,7 @@ def get_filters() -> dict[str, tuple[str, tuple[str, ...]]]:
         "goodreads": (_("Goodreads ID"), ("goodreads",)),
         "librarything": (_("LibraryThing ID"), ("librarything",)),
         "wikidata": (_("Wikidata ID"), ("wikidata",)),
-        "wikisource": (_("Wikisource identifier"), ("wikisource",)),
+        "wikisource": (_("Wikisource ID"), ("wikisource",)),
         LITERARY_FORMS: (_("Fiction or nonfiction"), (LITERARY_FORMS,)),
         GENRES: (_("Genre"), (GENRES,)),
     }
