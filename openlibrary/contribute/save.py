@@ -45,8 +45,14 @@ def normalize_isbn_value(raw: str) -> str | None:
     return None
 
 
+def normalize_goodreads_value(raw: str) -> str | None:
+    """A Goodreads edition ID: the number alone, without the web address."""
+    s = (raw or "").strip()
+    return s if re.fullmatch(r"[1-9]\d*", s) else None
+
+
 # Identifier fields, and how to tidy a pasted value into the stored form.
-NORMALIZERS = {"lccn": normalize_lccn_value, "oclc_numbers": normalize_oclc, "isbn": normalize_isbn_value}
+NORMALIZERS = {"lccn": normalize_lccn_value, "oclc_numbers": normalize_oclc, "isbn": normalize_isbn_value, "goodreads": normalize_goodreads_value}
 
 
 def normalized(fld: str, raw) -> list[str]:
@@ -157,6 +163,10 @@ def answer_changes(edition, fld: str, raw: str, shared_ok: str = "") -> dict:
     """The keys ``raw`` sets on ``edition`` for ``fld``, or InvalidAnswer. Only an ISBN's key differs from its field's."""
     if not raw.strip():
         raise InvalidAnswer(_("Fill in an answer, or choose “I couldn't find it”."))
+    if fld == "goodreads":
+        # The whole dict, since the save replaces the edition's top-level keys: its other identifiers must stay.
+        identifiers = dict(edition.get("identifiers") or {})
+        return {"identifiers": identifiers | {fld: _identifier(fld, raw, identifiers.get(fld) or [])}}
     return _isbn(edition, raw, shared_ok) if fld == "isbn" else {fld: answer_value(edition, fld, raw)}
 
 

@@ -29,6 +29,7 @@ POINTS = {
     "publish_date": 10,
     LITERARY_FORMS: 10,
     GENRES: 10,
+    "goodreads": 10,
     "publishers": 2,
 }
 # Fields that live on the work rather than the edition.
@@ -73,6 +74,8 @@ def is_missing(edition, fld: str, work=None) -> bool:
         # Unlike the other fields, two keys hold it. An edition with no date may be from any year, so it stays a task.
         year = publish_year(edition)
         return not (edition.get("isbn_13") or edition.get("isbn_10")) and not (year and year < FIRST_ISBN_YEAR)
+    if fld == "goodreads":
+        return not field_values(edition, fld)
     return edition.get(fld) in (None, "", [])
 
 
@@ -110,6 +113,8 @@ def field_values(edition, fld: str) -> list:
     """The edition's values for ``fld`` as a flat list; languages as their codes."""
     if fld == "isbn":
         return [*(edition.get("isbn_13") or []), *(edition.get("isbn_10") or [])]
+    if fld == "goodreads":
+        return list((edition.get("identifiers") or {}).get("goodreads") or [])
     raw = edition.get(fld)
     if raw in (None, "", []):
         return []
