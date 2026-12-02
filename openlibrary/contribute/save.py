@@ -74,14 +74,15 @@ def normalize_wikisource_value(raw: str) -> str | None:
 
 
 # Identifier fields, and how to tidy a pasted value into the stored form.
-NORMALIZERS = {"lccn": normalize_lccn_value, 
-               "oclc_numbers": normalize_oclc, 
-               "isbn": normalize_isbn_value, 
-               "goodreads": normalize_goodreads_value,
-               "librarything": normalize_librarything_value,
-               "wikidata": normalize_wikidata_value,
-               "wikisource": normalize_wikisource_value,
-               }
+NORMALIZERS = {
+    "lccn": normalize_lccn_value, 
+    "oclc_numbers": normalize_oclc, 
+    "isbn": normalize_isbn_value, 
+    "goodreads": normalize_goodreads_value,
+    "librarything": normalize_librarything_value,
+    "wikidata": normalize_wikidata_value,
+    "wikisource": normalize_wikisource_value,
+}
 
 
 def normalized(fld: str, raw) -> list[str]:
